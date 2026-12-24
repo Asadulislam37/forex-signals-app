@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Forex Signals — Live Buy/Sell</title>
+<meta name="description" content="Free Android app for live forex buy/sell signals. No ads, no sign-up. Download the APK directly." />
+<style>
+  :root{
+    --bg:#0B1220; --bg2:#0f1828; --card:#131E31; --line:#243047;
+    --fg:#e8eef7; --mut:#93a2bd; --teal:#13A97E; --teal2:#0E7C66;
+    --buy:#16A75C; --sell:#E2524F; --gold:#E2B33C;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--teal2);color:#fff;font-weight:700;
+       padding:14px 22px;border-radius:14px;font-size:16px;transition:transform .08s ease,background .2s}
+  .btn:hover{background:var(--teal);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg);font-weight:600}
+  .muted{color:var(--mut)}
+
+  header{position:sticky;top:0;z-index:10;background:rgba(11,18,32,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+  .brand img{width:30px;height:30px;border-radius:7px}
+
+  .hero{background:radial-gradient(1200px 500px at 70% -10%,rgba(19,169,126,.18),transparent),var(--bg)}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:64px 20px}
+  .hero h1{font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-1px}
+  .hero h1 span{color:var(--teal)}
+  .hero p.lead{font-size:18px;color:var(--mut);margin:16px 0 26px;max-width:460px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .sub{font-size:13px;color:var(--mut);margin-top:12px}
+  .badges{display:flex;gap:18px;margin-top:26px;flex-wrap:wrap}
+  .badges div{font-size:13px;color:var(--mut)}
+  .badges b{color:var(--fg);display:block;font-size:18px}
+
+  /* phone mock */
+  .phone{justify-self:center;width:280px;background:var(--bg);border:1px solid var(--line);border-radius:30px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+  .phone .screen{background:var(--bg);border-radius:20px;overflow:hidden}
+  .ptop{padding:14px 14px 8px;display:flex;justify-content:space-between;align-items:center}
+  .ptop .t{font-weight:700}
+  .sig{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:8px 12px}
+  .sig .bar{width:5px}
+  .sig .body{padding:10px 12px;flex:1}
+  .sig .top{display:flex;align-items:center;gap:8px}
+  .pill{font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px}
+  .chips{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.05);border-radius:8px;padding:3px 8px;font-size:11px;color:#cdd6e4}
+  .nav{display:flex;background:var(--bg2);border-top:1px solid var(--line);margin-top:6px}
+  .nav div{flex:1;text-align:center;padding:9px 0;font-size:10px;color:var(--mut)}
+
+  section{padding:56px 0}
+  h2{font-size:30px;font-weight:800;letter-spacing:-.5px;text-align:center}
+  .sec-sub{text-align:center;color:var(--mut);margin:10px auto 0;max-width:520px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:36px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .feat .ic{width:42px;height:42px;border-radius:11px;background:rgba(19,169,126,.15);color:var(--teal);
+            display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px}
+  .feat h3{font-size:17px;margin-bottom:6px}
+  .feat p{color:var(--mut);font-size:14px}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:36px}
+  .step{text-align:center;padding:10px}
+  .step .n{width:40px;height:40px;border-radius:50%;background:var(--teal2);color:#fff;font-weight:800;
+           display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+  .step p{color:var(--mut);font-size:14px}
+
+  .download-band{background:linear-gradient(135deg,var(--teal2),var(--teal));border-radius:22px;padding:44px 24px;text-align:center;margin:10px 0}
+  .download-band h2{color:#fff}
+  .download-band p{color:rgba(255,255,255,.9);margin:10px 0 22px}
+  .download-band .btn{background:#fff;color:var(--teal2)}
+  .download-band .btn:hover{background:#eafff7}
+
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-size:13px;text-align:center}
+  footer a{color:var(--mut);margin:0 10px}
+  footer a:hover{color:var(--fg)}
+
+  @media(max-width:760px){
+    .hero .wrap{grid-template-columns:1fr;padding:40px 20px;text-align:center}
+    .hero p.lead{margin-left:auto;margin-right:auto}
+    .cta,.badges{justify-content:center}
+    .hero h1{font-size:34px}
+    .phone{order:-1}
+  }
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <a class="brand" href="#"><img src="icon.png" alt="" />Forex Signals</a>
+  <a class="btn" href="#download">Download</a>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <h1>Live forex <span>buy/sell</span> signals, free.</h1>
+    <p class="lead">Real-time trade signals with entry, stop-loss and take-profit — plus instant alerts, market news and an economic calendar. No ads, no sign-up.</p>
+    <div class="cta">
+      <a class="btn" href="#download">⬇ Download for Android</a>
+      <a class="btn ghost" href="#features">See features</a>
+    </div>
+    <div class="sub">Free APK · ~19 MB · Android 7.0+</div>
+    <div class="badges">
+      <div><b>Free</b>forever</div>
+      <div><b>No ads</b>ever</div>
+      <div><b>Instant</b>push alerts</div>
+    </div>
+  </div>
+
+  <div class="phone"><div class="screen">
+    <div class="ptop"><span class="t">Live signals</span><span class="muted" style="font-size:12px">●&nbsp;live</span></div>
+    <div class="sig"><div class="bar" style="background:var(--buy)"></div><div class="body">
+      <div class="top"><span class="pill" style="background:rgba(22,167,92,.16);color:var(--buy)">▲ BUY</span><b>XAU/USD</b><span class="muted" style="margin-left:auto;font-size:11px">4m</span></div>
+      <div class="chips"><span class="chip">Entry <b style="color:#fff">2345</b></span><span class="chip">SL <b style="color:var(--sell)">2338</b></span><span class="chip">TP <b style="color:var(--buy)">2360</b></span></div>
+    </div></div>
+    <div class="sig"><div class="bar" style="background:var(--sell)"></div><div class="body">
+      <div class="top"><span class="pill" style="background:rgba(226,82,79,.16);color:var(--sell)">▼ SELL</span><b>EUR/USD</b><span class="muted" style="margin-left:auto;font-size:11px">1h</span></div>
+      <div class="chips"><span class="chip">Entry <b style="color:#fff">1.085</b></span><span class="chip">SL <b style="color:var(--sell)">1.089</b></span><span class="chip" style="background:rgba(22,167,92,.16);color:var(--buy)">CLOSED</span></div>
+    </div></div>
+    <div class="sig"><div class="bar" style="background:var(--buy)"></div><div class="body">
+      <div class="top"><span class="pill" style="background:rgba(22,167,92,.16);color:var(--buy)">▲ BUY</span><b>GBP/JPY</b><span class="muted" style="margin-left:auto;font-size:11px">2h</span></div>
+      <div class="chips"><span class="chip">Entry <b style="color:#fff">189.2</b></span><span class="chip">TP <b style="color:var(--buy)">190.5</b></span><span class="chip" style="background:rgba(226,179,60,.16);color:var(--gold)">ACTIVE</span></div>
+    </div></div>
+    <div class="nav"><div>📈<br>Signals</div><div>📰<br>News</div><div>⚙️<br>Settings</div></div>
+  </div></div>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <h2>Everything you need to trade</h2>
+  <p class="sec-sub">Clean, fast, and completely free — built for traders who just want the signal.</p>
+  <div class="grid">
+    <div class="feat"><div class="ic">⚡</div><h3>Real-time signals</h3><p>Buy/sell calls with entry, stop-loss and take-profit levels, updated live.</p></div>
+    <div class="feat"><div class="ic">🔔</div><h3>Instant alerts</h3><p>Push notifications the moment a new signal is posted — never miss a setup.</p></div>
+    <div class="feat"><div class="ic">📰</div><h3>News & calendar</h3><p>Latest forex news and the economic calendar, right inside the app.</p></div>
+    <div class="feat"><div class="ic">🚫</div><h3>No ads, no cost</h3><p>Completely free with zero ads and no account required to get started.</p></div>
+    <div class="feat"><div class="ic">🔄</div><h3>Auto-updates</h3><p>The app tells you when a new version is out and updates in a tap.</p></div>
+    <div class="feat"><div class="ic">🌙</div><h3>Light & dark</h3><p>A polished interface that looks great day or night, in seven languages.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2>Install in 3 steps</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Download</h3><p>Tap the download button to get the APK on your phone.</p></div>
+    <div class="step"><div class="n">2</div><h3>Allow install</h3><p>Open the file; allow “install from unknown sources” if asked.</p></div>
+    <div class="step"><div class="n">3</div><h3>Open & trade</h3><p>Launch the app and start receiving live signals.</p></div>
+  </div>
+</div></section>
+
+<section id="download"><div class="wrap"><div class="download-band">
+  <h2>Get Forex Signals</h2>
+  <p>Free Android app · ~19 MB · Android 7.0 or newer</p>
+  <a class="btn" href="app/forex-signals-1.1.0.apk">⬇ Download APK</a>
+  <div style="margin-top:14px;font-size:13px;color:rgba(255,255,255,.85)">
+    Very old 32-bit phone? <a style="color:#fff;text-decoration:underline" href="app/forex-signals-1.1.0-arm32.apk">download this version</a>.
+  </div>
+</div></div></section>
+
+<footer><div class="wrap">
+  <div>Forex Signals — Live Buy/Sell</div>
+  <div style="margin-top:8px">
+    <a href="app/forex-signals-1.1.0.apk">Download</a>·
+    <a href="https://forexsignalslivebuysell.com/privacy-policy-2?is_request=app">Privacy</a>·
+    <a href="https://forexsignalslivebuysell.com/how-to-use?is_request=app">How to use</a>
+  </div>
+  <div style="margin-top:12px;color:#5b6a85">Trading involves risk. Signals are for information only, not financial advice.</div>
+</div></footer>
+
+</body>
+</html>
