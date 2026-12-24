@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Forex Signals — Admin</title>
+<style>
+  :root { --bg:#0b1220; --card:#121c2e; --line:#243047; --fg:#e8eef7; --mut:#93a2bd;
+          --buy:#14a44d; --sell:#dc4c64; --accent:#0e7c66; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--fg); }
+  .wrap { max-width:720px; margin:0 auto; padding:20px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .mut { color:var(--mut); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:14px 0; }
+  label { display:block; font-size:13px; color:var(--mut); margin:10px 0 4px; }
+  input, select, textarea, button { font:inherit; }
+  input, select, textarea { width:100%; padding:10px; border-radius:10px; border:1px solid var(--line);
+          background:#0e1726; color:var(--fg); }
+  .row { display:flex; gap:10px; } .row > div { flex:1; }
+  button { cursor:pointer; border:none; border-radius:10px; padding:11px 14px; font-weight:600; color:#fff; background:var(--accent); }
+  button.sec { background:#26324a; }
+  button.danger { background:var(--sell); padding:6px 10px; font-weight:500; }
+  .hidden { display:none; }
+  .err { color:var(--sell); font-size:13px; margin-top:8px; min-height:16px; }
+  .ok { color:var(--buy); font-size:13px; margin-top:8px; min-height:16px; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; color:#fff; }
+  .sig { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  .sig:first-child { border-top:none; }
+  .grow { flex:1; } .topbar { display:flex; justify-content:space-between; align-items:center; }
+  .seg { display:flex; gap:8px; margin-top:4px; }
+  .seg button { flex:1; background:#26324a; }
+  .seg button.on-buy { background:var(--buy); } .seg button.on-sell { background:var(--sell); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div><h1>Forex Signals — Admin</h1><div class="mut">Publish signals to your app</div></div>
+    <button id="logoutBtn" class="sec hidden" style="width:auto">Log out</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="loginCard" class="card">
+    <label>Admin email</label>
+    <input id="email" type="email" autocomplete="username" placeholder="you@example.com" />
+    <label>Password</label>
+    <input id="password" type="password" autocomplete="current-password" />
+    <div style="height:10px"></div>
+    <button id="loginBtn">Sign in</button>
+    <div id="loginErr" class="err"></div>
+    <div class="mut" style="margin-top:8px">Use the admin account you created in Firebase Authentication.</div>
+  </div>
+
+  <!-- POST SIGNAL -->
+  <div id="postCard" class="card hidden">
+    <h1 style="font-size:16px">New signal</h1>
+    <div class="row">
+      <div><label>Pair</label><input id="pair" placeholder="XAU/USD" /></div>
+      <div><label>Side</label>
+        <div class="seg">
+          <button type="button" id="buyBtn" class="on-buy">BUY</button>
+          <button type="button" id="sellBtn">SELL</button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Entry</label><input id="entry" inputmode="decimal" placeholder="2345.5" /></div>
+      <div><label>Stop loss</label><input id="sl" inputmode="decimal" placeholder="2338.0" /></div>
+    </div>
+    <label>Take profits (comma-separated)</label>
+    <input id="tp" placeholder="2352, 2360" />
+    <div class="row">
+      <div><label>Status</label>
+        <select id="status"><option>active</option><option>closed</option><option>cancelled</option></select>
+      </div>
+      <div><label>Audience</label>
+        <select id="audience"><option value="public">Everyone (public)</option><option value="vip">VIP only</option></select>
+      </div>
+    </div>
+    <label>Note (optional)</label>
+    <textarea id="note" rows="2" placeholder="Any extra context..."></textarea>
+    <div style="height:12px"></div>
+    <button id="postBtn">Publish signal</button>
+    <div id="postMsg" class="ok"></div>
+  </div>
+
+  <!-- RECENT -->
+  <div id="listCard" class="card hidden">
+    <h1 style="font-size:16px">Recent signals</h1>
+    <div id="list" class="mut">Loading…</div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getDatabase, ref, push, set, remove, query, orderByChild, limitToLast, onValue }
+  from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+// Your project config (client identifiers — safe to ship). If sign-in fails with
+// an api-key error, replace these with the Web app config from Firebase console
+// (Project settings → Your apps → Web).
+const firebaseConfig = {
+  apiKey: "AIzaSyCOnHkeaqV2IcjLijOUxe7GK8AuuQ-wN70",
+  authDomain: "forex-467d2.firebaseapp.com",
+  databaseURL: "https://forex-467d2.firebaseio.com",
+  projectId: "forex-467d2",
+  storageBucket: "forex-467d2.firebasestorage.app",
+  messagingSenderId: "410507971979",
+  appId: "1:410507971979:android:61e176b990f5af3bd5f38e"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const $ = (id) => document.getElementById(id);
+let side = "buy";
+
+$("buyBtn").onclick = () => { side="buy"; $("buyBtn").className="on-buy"; $("sellBtn").className=""; };
+$("sellBtn").onclick = () => { side="sell"; $("sellBtn").className="on-sell"; $("buyBtn").className=""; };
+
+$("loginBtn").onclick = async () => {
+  $("loginErr").textContent = "";
+  try {
+    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+  } catch (e) { $("loginErr").textContent = e.message; }
+};
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, (user) => {
+  const inApp = !!user;
+  $("loginCard").classList.toggle("hidden", inApp);
+  $("postCard").classList.toggle("hidden", !inApp);
+  $("listCard").classList.toggle("hidden", !inApp);
+  $("logoutBtn").classList.toggle("hidden", !inApp);
+  if (inApp) watchSignals();
+});
+
+$("postBtn").onclick = async () => {
+  $("postMsg").textContent = "";
+  const pair = $("pair").value.trim();
+  const entry = parseFloat($("entry").value);
+  if (!pair || isNaN(entry)) { $("postMsg").className="err"; $("postMsg").textContent="Pair and a numeric entry are required."; return; }
+  const tps = $("tp").value.split(",").map(s=>parseFloat(s.trim())).filter(n=>!isNaN(n));
+  const node = $("audience").value === "vip" ? "signals/vip" : "signals/public";
+  const data = {
+    pair, side,
+    entry,
+    sl: parseFloat($("sl").value) || null,
+    tp: tps,
+    status: $("status").value,
+    note: $("note").value.trim() || null,
+    vipOnly: $("audience").value === "vip",
+    createdAt: Date.now()
+  };
+  try {
+    await set(push(ref(db, node)), data);
+    $("postMsg").className="ok"; $("postMsg").textContent = "Published ✓";
+    $("pair").value=""; $("entry").value=""; $("sl").value=""; $("tp").value=""; $("note").value="";
+  } catch (e) { $("postMsg").className="err"; $("postMsg").textContent = e.message; }
+};
+
+function watchSignals() {
+  const box = $("list");
+  const rows = {};
+  const render = () => {
+    const all = Object.values(rows).sort((a,b)=> (b.createdAt||0)-(a.createdAt||0)).slice(0,30);
+    if (!all.length) { box.innerHTML = '<div class="mut">No signals yet.</div>'; return; }
+    box.innerHTML = "";
+    for (const s of all) {
+      const el = document.createElement("div");
+      el.className = "sig";
+      const color = s.side === "sell" ? "var(--sell)" : "var(--buy)";
+      el.innerHTML = `<span class="pill" style="background:${color}">${(s.side||'buy').toUpperCase()}</span>
+        <div class="grow"><b>${s.pair||'—'}</b> <span class="mut">entry ${s.entry??''} · ${s.status||''} · ${s.__node==='signals/vip'?'VIP':'public'}</span></div>`;
+      const del = document.createElement("button");
+      del.className = "danger"; del.textContent = "Delete";
+      del.onclick = () => { if (confirm("Delete this signal?")) remove(ref(db, `${s.__node}/${s.__key}`)); };
+      el.appendChild(del);
+      box.appendChild(el);
+    }
+  };
+  for (const node of ["signals/public","signals/vip"]) {
+    const q = query(ref(db, node), orderByChild("createdAt"), limitToLast(30));
+    onValue(q, (snap) => {
+      // drop previous rows from this node, then re-add
+      for (const k of Object.keys(rows)) if (rows[k].__node===node) delete rows[k];
+      snap.forEach((c) => { rows[node+"/"+c.key] = { ...c.val(), __key:c.key, __node:node }; });
+      render();
+    }, () => { /* read denied or offline — ignore */ });
+  }
+}
+</script>
+</body>
+</html>
